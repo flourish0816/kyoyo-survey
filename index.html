@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教養をめぐる事前アンケート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/* ===== 設定：Apps Scriptをデプロイしたら、そのURLをここに貼る ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyXlGsB_9lma8LC2pw8utT54DyhhgBPE-vKkbpTMXhF1stw49phxkqB0tn8SxXxv5u_MQ/exec';
+</script>
+<style>
+/* VOICE: 友人3人の静かな勉強会。落ち着いて、少し文学的に。
+   IDEA: 図書館の貸出カードと書架。回答は一枚のカード、本は棚に並ぶ背表紙。
+   PICTURE: ランダムに並んだ本棚。選んだ本に朱の印。
+   COLOUR and TYPE: 紙の白、墨の藍、東大の淡青の帯、朱の印。Shippori Mincho + Zen Kaku Gothic New。
+   LAYOUT: 一列のフォーム、問いの間に罫線、本棚は折り返すグリッド。 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#12151c);--ink:light-dark(#1b2440,#e9e6dd);--mut:light-dark(#5d6478,#a3a8b6);--blue:light-dark(#d8ecf7,#1c3242);--line:light-dark(#d9d6cc,#2c3240);--card:light-dark(#ffffff,#1a1e27);--red:light-dark(#c8402a,#ef6f57)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Shippori Mincho",serif;font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:860px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue)}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.lead{max-width:62ch;margin:12px 0 0;color:var(--mut)}
+.id{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;max-width:560px}
+.id label{font-weight:700;font-size:14px}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:14px}
+.chip{border:1px solid var(--ink);border-radius:999px;padding:2px 12px;background:var(--card)}
+.chip.done{border-color:var(--red);color:var(--red)}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+#msg{margin-top:12px;font-size:14px;color:var(--red);min-height:1.5em}
+@media(max-width:600px){.id{grid-template-columns:1fr}}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>教養をめぐる事前アンケート</h1>
+  <p class="lead">ワークショップの前に、3人それぞれの「教養」の手ざわりを言葉にしておくためのカードです。正解はありません。短くても、迷ったままでも構いません。</p>
+  <div class="id">
+    <div><label for="who-name">あなたの名前</label><select id="who-name"><option value="">選んでください</option></select></div>
+    <div><label for="pass">合言葉</label><input type="password" id="pass" autocomplete="off"></div>
+  </div>
+  <div class="who" id="who"></div>
+  <p class="note">入力はこのブラウザに下書きとして自動保存されます。他の人の回答は、自分が提出するまで表示されません。</p>
+  <p id="msg" role="status"></p>
+</div></header>
+
+<style>
+.sec h2{font-size:clamp(22px,3vw,28px);display:flex;gap:12px;align-items:baseline}
+.sec h2 small{font:700 14px "Zen Kaku Gothic New",sans-serif;color:var(--red)}
+.q{margin-top:26px}
+.q label,.q .lab{display:block;font-weight:700;margin-bottom:8px}
+.q .hint{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+textarea,input[type=text],input[type=password],select{width:100%;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:10px 12px;min-height:44px}
+textarea{min-height:110px;resize:vertical;line-height:1.7}
+.rule{border:0;border-top:1px solid var(--line);margin:0}
+.ticks{display:flex;flex-wrap:wrap;gap:8px}
+.ticks label{display:flex;align-items:center;gap:6px;font-weight:400;border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;background:var(--card);cursor:pointer;margin:0}
+.ticks input{accent-color:var(--red);width:18px;height:18px}
+</style>
+<main>
+<section class="band sec"><div class="wrap">
+  <h2><small>一</small>前期教養について</h2>
+  <div class="q"><label for="q1">印象に残っている、面白かった記憶がある講義は？<span class="hint">講義名がうろ覚えでも大丈夫です。何が面白かったのかも一言あると嬉しいです。</span></label><textarea id="q1"></textarea></div>
+  <div class="q"><label for="q2">当時はあまり興味がなかったが、今思い返せばちゃんと受けておけばよかったと思う講義は？<span class="hint">なぜ今になってそう思うのかも。</span></label><textarea id="q2"></textarea></div>
+</div></section>
+<hr class="rule">
+
+<style>
+.shelfbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px;color:var(--mut)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;background:var(--blue);border-radius:8px;padding:12px}
+.book{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:4px;padding:10px 28px 10px 10px;cursor:pointer;font-size:14px;line-height:1.45;width:100%;min-height:64px}
+.book img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:2px;background:var(--line)}
+.book .au{font-size:12px;color:var(--mut)}
+.book .nt{font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding-top:4px}
+.book[aria-pressed=true]{border-left-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.book .seal{position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:700 11px/20px "Shippori Mincho",serif;text-align:center;display:none}
+.book[aria-pressed=true] .seal{display:block}
+.pk{display:flex;flex-wrap:wrap;gap:4px}.pk span{font-size:11px;border:1px solid var(--red);color:var(--red);border-radius:999px;padding:0 6px}
+.empty{font-size:14px;color:var(--mut);grid-column:1/-1}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 18px;min-height:44px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.sample{font-size:12px;color:var(--mut);margin:6px 0 0}
+</style>
+<section class="band sec"><div class="wrap">
+  <h2><small>二</small>「教養を得る」とは</h2>
+  <div class="q"><span class="lab">身につけたい教養は？<span class="hint">気になる本をいくつでも選んでください（もう一度押すと選択を外せます）。並び順は開くたびに変わります。</span></span>
+    <div class="shelfbar"><span id="count">0冊選択中</span><button class="btn ghost" type="button" id="shuffle">並べ替える</button></div>
+    <div class="shelf" id="shelf"><span class="empty">本棚を読み込み中…</span></div>
+    <p class="sample" id="sampleNote" hidden>保存先がまだ設定されていないため、見本の本を表示しています。</p>
+  </div>
+  <div class="q"><label for="pickFree">本棚にないもの、本ではないもの（任意）</label><input type="text" id="pickFree"></div>
+  <div class="q"><label for="why">なぜそれを身につけたいのですか？</label><textarea id="why"></textarea></div>
+  <div class="q"><label for="change">それを身につけた後、自分はどのように変化していると思いますか？　または、特に変わらないと思いますか？</label><textarea id="change"></textarea></div>
+</div></section>
+<hr class="rule">
+
+<section class="band sec"><div class="wrap">
+  <h2><small>三</small>「教養がある」とは</h2>
+  <div class="q"><label for="image">教養のある人のイメージは？<span class="hint">具体的な人物名でも、漠然としていても構いません（例：サークルの2つ上の先輩）。</span></label><textarea id="image"></textarea></div>
+  <div class="q"><span class="lab">なぜそう感じるのですか？<span class="hint">当てはまるものに印をつけ、言葉で補ってください。</span></span>
+    <div class="ticks" id="traits"></div>
+    <textarea id="reason" style="margin-top:10px" aria-label="なぜそう感じるのか"></textarea></div>
+  <div class="q" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+    <button class="btn red" id="submit" type="button">提出する</button>
+    <span class="note" id="saved" style="margin:0"></span>
+  </div>
+</div></section>
+</main>
+
+<style>
+.res{background:var(--blue)}
+.res h2{font-size:clamp(22px,3vw,28px)}
+.locked{margin-top:12px;color:var(--mut)}
+.qa{margin-top:22px}.qa h3{font-size:17px;margin-bottom:8px}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ans div{background:var(--card);border-radius:6px;padding:10px 12px;white-space:pre-wrap;font-size:15px}
+.ans b{display:block;font-size:13px;color:var(--red);margin-bottom:2px}
+</style>
+<section class="band res"><div class="wrap">
+  <h2>みんなの回答</h2>
+  <p class="locked" id="locked">自分の回答を提出すると、ここに3人の回答が並びます。</p>
+  <div id="board"></div>
+</div></section>
+
+<script>
+{
+const TRAITS=['知識の量','話し方','振る舞い','判断','問いの立て方','その他'];
+const FIELDS=['q1','q2','pickFree','why','change','image','reason'];
+const QS=[['q1','印象に残っている講義'],['q2','受けておけばよかった講義'],['picks','身につけたい教養'],['why','なぜ身につけたいか'],['change','身につけた後の変化'],['image','教養のある人のイメージ'],['reason','なぜそう感じるか']];
+const SAMPLE=[
+  {id:'s1',title:'人生観についての本（見本）',author:'著者名',note:''},
+  {id:'s2',title:'専門科目の入門書（見本）',author:'著者名',note:''},
+  {id:'s3',title:'文化についての本（見本）',author:'著者名',note:''},
+  {id:'s4',title:'社会批評の本（見本）',author:'著者名',note:''},
+  {id:'s5',title:'ビジネス系の本（見本）',author:'著者名',note:''}];
+const KEY='kyoyo-survey-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=t=>{$('#msg').textContent=t};
+const demo=!API_URL;
+let books=[],order=[],picks=new Set(),results=null,submittedNames=[];
+
+$('#traits').innerHTML=TRAITS.map((t,i)=>`<label><input type="checkbox" value="${esc(t)}" id="t${i}">${esc(t)}</label>`).join('');
+
+/* ---- 下書き（このブラウザだけ） ---- */
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify({...collect(),name:$('#who-name').value,pass:$('#pass').value}))}catch(e){}}
+function collect(){const o={};for(const f of FIELDS)o[f]=$('#'+f).value;o.pickIds=[...picks];o.traits=TRAITS.filter((t,i)=>$('#t'+i).checked);return o;}
+function fill(o){for(const f of FIELDS)if(typeof o[f]==='string')$('#'+f).value=o[f];picks=new Set(Array.isArray(o.pickIds)?o.pickIds:[]);TRAITS.forEach((t,i)=>{$('#t'+i).checked=(o.traits||[]).includes(t)});}
+
+/* ---- 通信 ---- */
+async function api(params){
+  const u=new URL(API_URL);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
+  const r=await fetch(u.toString());return r.json();
+}
+async function post(body){
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  return r.json();
+}
+const pass=()=>$('#pass').value;
+const me=()=>$('#who-name').value;
+
+/* ---- 描画 ---- */
+function shuffle(){order=books.map(b=>b.id);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}}
+function renderShelf(){
+  const byId=Object.fromEntries(books.map(b=>[b.id,b]));
+  const pickers=id=>results?results.filter(a=>a.pickIds.includes(id)).map(a=>a.name):[];
+  $('#shelf').innerHTML=order.length?order.map(id=>{const b=byId[id];if(!b)return '';
+    const cover=/^https:\/\//.test(b.cover||'')?`<img src="${esc(b.cover)}" alt="" loading="lazy">`:'';
+    const who=pickers(id);
+    return `<button type="button" class="book" data-id="${esc(id)}" aria-pressed="${picks.has(id)}"><span class="seal">選</span>${cover}<span>${esc(b.title)}</span>${b.author?`<span class="au">${esc(b.author)}</span>`:''}${b.note?`<span class="nt">${esc(b.note)}</span>`:''}${who.length?`<span class="pk">${who.map(n=>`<span>${esc(n)}</span>`).join('')}</span>`:''}</button>`;
+  }).join(''):'<span class="empty">まだ本がありません。</span>';
+  $('#count').textContent=`${picks.size}冊選択中`;
+}
+function renderWho(){
+  $('#who').innerHTML=submittedNames.length?submittedNames.map(n=>`<span class="chip done">${esc(n)}：提出済み</span>`).join(''):'<span class="chip">まだ誰も提出していません</span>';
+}
+function renderBoard(){
+  if(!results){$('#locked').hidden=false;$('#board').innerHTML='';return;}
+  $('#locked').hidden=true;
+  $('#board').innerHTML=QS.map(([k,label])=>`<div class="qa"><h3>${label}</h3><div class="ans">${results.map(a=>{
+    let v=a[k]||'';
+    if(k==='picks')v=[a.picks,a.pickFree].filter(Boolean).join(' ／ ');
+    if(k==='reason'&&a.traits.length)v=`［${a.traits.join('・')}］\n`+v;
+    return `<div><b>${esc(a.name)}</b>${esc(v||'（空欄）')}</div>`;}).join('')}</div></div>`).join('');
+}
+
+/* ---- 読み込み ---- */
+async function refresh(){
+  if(demo)return;
+  if(!pass()){say('合言葉を入力してください。');return;}
+  try{
+    const [cfg,bk,st]=await Promise.all([api({action:'config',pass:pass()}),api({action:'books',pass:pass()}),api({action:'status',pass:pass()})]);
+    if(!bk.ok){say(bk.error==='pass'?'合言葉が違います。':'本棚を読み込めませんでした。');return;}
+    say('');
+    const sel=$('#who-name'),cur=sel.value||load().name||'';
+    sel.innerHTML='<option value="">選んでください</option>'+(cfg.names||[]).map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
+    const known=new Set(order);books=bk.books;
+    if(books.some(b=>!known.has(b.id))||order.length!==books.length)shuffle();
+    submittedNames=st.submitted||[];renderWho();
+    await loadResults();renderShelf();
+  }catch(e){say('保存先に接続できませんでした。時間をおいて再読み込みしてください。');}
+}
+async function loadResults(){
+  results=null;
+  if(!demo&&me()&&submittedNames.includes(me())){
+    try{const r=await api({action:'results',pass:pass(),name:me()});if(r.ok)results=r.answers;}catch(e){}
+  }
+  renderBoard();
+}
+
+/* ---- 操作 ---- */
+let t=null;
+document.addEventListener('input',e=>{if(e.target.closest('main'))store();});
+document.addEventListener('change',e=>{if(e.target.closest('#traits'))store();});
+$('#who-name').addEventListener('change',async()=>{store();await loadResults();renderShelf();});
+$('#pass').addEventListener('change',()=>{store();refresh();});
+$('#shuffle').addEventListener('click',()=>{shuffle();renderShelf();});
+$('#shelf').addEventListener('click',e=>{const b=e.target.closest('.book');if(!b)return;const id=b.dataset.id;picks.has(id)?picks.delete(id):picks.add(id);renderShelf();store();});
+$('#submit').addEventListener('click',async()=>{
+  if(demo){say('保存先がまだ設定されていないため、提出できません。');return;}
+  if(!me()){say('名前を選んでください。');$('#who-name').focus();return;}
+  const btn=$('#submit');btn.disabled=true;$('#saved').textContent='送信中…';
+  try{
+    const r=await post({pass:pass(),name:me(),answers:collect()});
+    if(r.ok){$('#saved').textContent='提出しました。修正して再提出もできます。';say('');await refresh();}
+    else{$('#saved').textContent='';say(r.error==='pass'?'合言葉が違います。':r.error==='name'?'名前を選び直してください。':'提出できませんでした。');}
+  }catch(e){$('#saved').textContent='';say('提出できませんでした。通信状態を確認してください。');}
+  btn.disabled=false;
+});
+
+/* ---- 起動 ---- */
+const saved=load();fill(saved);
+if(saved.pass)$('#pass').value=saved.pass;
+if(saved.name)$('#who-name').innerHTML+=`<option selected>${esc(saved.name)}</option>`;
+if(demo){books=SAMPLE;shuffle();$('#sampleNote').hidden=false;submittedNames=[];renderWho();renderShelf();renderBoard();}
+else{renderWho();refresh();}
+}
+</script>
+</body>
+</html>
