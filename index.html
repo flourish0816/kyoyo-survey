@@ -91,11 +91,16 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
 .sample{font-size:12px;color:var(--mut);margin:6px 0 0}
+.picked{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.picked:empty{display:none}
+.pchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--red);color:var(--red);background:var(--card);border-radius:999px;padding:2px 4px 2px 12px;font-size:14px;min-height:36px}
+.pchip button{border:0;background:none;color:inherit;font-size:16px;width:32px;height:32px;cursor:pointer;border-radius:50%}
 </style>
 <section class="band sec"><div class="wrap">
   <h2><small>二</small>「教養を得る」とは</h2>
-  <div class="q"><span class="lab">身につけたい教養は？<span class="hint">気になる本をいくつでも選んでください（もう一度押すと選択を外せます）。並び順は開くたびに変わります。</span></span>
-    <div class="shelfbar"><span id="count">0冊選択中</span><button class="btn ghost" type="button" id="shuffle">並べ替える</button></div>
+  <div class="q"><span class="lab">身につけたい教養は？<span class="hint">棚には10冊ずつ並びます。気になる本をいくつでも選び、「別の10冊を見る」で棚を入れ替えてください。選んだ本は入れ替えても残ります。</span></span>
+    <div class="picked" id="picked" aria-label="選んだ本"></div>
+    <div class="shelfbar"><span id="count">0冊選択中</span><button class="btn ghost" type="button" id="shuffle">別の10冊を見る</button></div>
     <div class="shelf" id="shelf"><span class="empty">本棚を読み込み中…</span></div>
     <p class="sample" id="sampleNote" hidden>保存先がまだ設定されていないため、見本の本を表示しています。</p>
   </div>
@@ -149,7 +154,8 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=t=>{$('#msg').textContent=t};
 const demo=!API_URL;
-let books=[],order=[],picks=new Set(),results=null,submittedNames=[];
+const PAGE=10;
+let books=[],order=[],seen=new Set(),picks=new Set(),results=null,submittedNames=[];
 
 $('#traits').innerHTML=TRAITS.map((t,i)=>`<label><input type="checkbox" value="${esc(t)}" id="t${i}">${esc(t)}</label>`).join('');
 
@@ -172,16 +178,30 @@ const pass=()=>$('#pass').value;
 const me=()=>$('#who-name').value;
 
 /* ---- 描画 ---- */
-function shuffle(){order=books.map(b=>b.id);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}}
+function mix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* まだ見ていない本を優先して10冊選ぶ。一巡したら最初から */
+function shuffle(){
+  const all=books.map(b=>b.id),cur=new Set(order);
+  let fresh=mix(all.filter(id=>!seen.has(id)&&!cur.has(id)));
+  if(fresh.length<PAGE){seen=new Set();fresh=fresh.concat(mix(all.filter(id=>!fresh.includes(id)&&!cur.has(id))));}
+  if(fresh.length<PAGE)fresh=fresh.concat(mix(all.filter(id=>!fresh.includes(id))));
+  order=fresh.slice(0,PAGE);order.forEach(id=>seen.add(id));
+}
+function renderPicked(){
+  const byId=Object.fromEntries(books.map(b=>[b.id,b]));
+  $('#picked').innerHTML=[...picks].filter(id=>byId[id]).map(id=>`<span class="pchip">${esc(byId[id].title)}<button type="button" data-un="${esc(id)}" aria-label="${esc(byId[id].title)}の選択を外す">×</button></span>`).join('');
+}
 function renderShelf(){
   const byId=Object.fromEntries(books.map(b=>[b.id,b]));
+  renderPicked();
   const pickers=id=>results?results.filter(a=>a.pickIds.includes(id)).map(a=>a.name):[];
   $('#shelf').innerHTML=order.length?order.map(id=>{const b=byId[id];if(!b)return '';
     const cover=/^https:\/\//.test(b.cover||'')?`<img src="${esc(b.cover)}" alt="" loading="lazy">`:'';
     const who=pickers(id);
     return `<button type="button" class="book" data-id="${esc(id)}" aria-pressed="${picks.has(id)}"><span class="seal">選</span>${cover}<span>${esc(b.title)}</span>${b.author?`<span class="au">${esc(b.author)}</span>`:''}${b.note?`<span class="nt">${esc(b.note)}</span>`:''}${who.length?`<span class="pk">${who.map(n=>`<span>${esc(n)}</span>`).join('')}</span>`:''}</button>`;
   }).join(''):'<span class="empty">まだ本がありません。</span>';
-  $('#count').textContent=`${picks.size}冊選択中`;
+  $('#count').textContent=`全${books.length}冊のうち${order.length}冊を表示中・${[...picks].filter(id=>byId[id]).length}冊選択中`;
+  $('#shuffle').hidden=books.length<=PAGE;
 }
 function renderWho(){
   $('#who').innerHTML=submittedNames.length?submittedNames.map(n=>`<span class="chip done">${esc(n)}：提出済み</span>`).join(''):'<span class="chip">まだ誰も提出していません</span>';
@@ -206,8 +226,9 @@ async function refresh(){
     say('');
     const sel=$('#who-name'),cur=sel.value||load().name||'';
     sel.innerHTML='<option value="">選んでください</option>'+(cfg.names||[]).map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
-    const known=new Set(order);books=bk.books;
-    if(books.some(b=>!known.has(b.id))||order.length!==books.length)shuffle();
+    books=bk.books;
+    const ids=new Set(books.map(b=>b.id));
+    if(!order.length||order.some(id=>!ids.has(id)))shuffle();
     submittedNames=st.submitted||[];renderWho();
     await loadResults();renderShelf();
   }catch(e){say('保存先に接続できませんでした。時間をおいて再読み込みしてください。');}
@@ -227,6 +248,7 @@ document.addEventListener('change',e=>{if(e.target.closest('#traits'))store();})
 $('#who-name').addEventListener('change',async()=>{store();await loadResults();renderShelf();});
 $('#pass').addEventListener('change',()=>{store();refresh();});
 $('#shuffle').addEventListener('click',()=>{shuffle();renderShelf();});
+$('#picked').addEventListener('click',e=>{const u=e.target.closest('[data-un]');if(!u)return;picks.delete(u.dataset.un);renderShelf();store();});
 $('#shelf').addEventListener('click',e=>{const b=e.target.closest('.book');if(!b)return;const id=b.dataset.id;picks.has(id)?picks.delete(id):picks.add(id);renderShelf();store();});
 $('#submit').addEventListener('click',async()=>{
   if(demo){say('保存先がまだ設定されていないため、提出できません。');return;}
