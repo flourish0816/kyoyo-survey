@@ -43,10 +43,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <header class="band top"><div class="wrap">
   <h1>教養をめぐる事前アンケート</h1>
-  <p class="lead">ワークショップの前に、3人それぞれの「教養」の手ざわりを言葉にしておくためのカードです。正解はありません。短くても、迷ったままでも構いません。</p>
+  <p class="lead">ワークショップの前に、3人それぞれの「教養」の手ざわりを言葉にしておくためのカードです。</p>
   <div class="id">
-    <div><label for="who-name">あなたの名前</label><select id="who-name"><option value="">選んでください</option></select></div>
     <div><label for="pass">合言葉</label><input type="password" id="pass" autocomplete="off"></div>
+    <div><label for="who-name">あなたの名前</label><select id="who-name"><option value="">選んでください</option></select></div>
   </div>
   <div class="who" id="who"></div>
   <p class="note">入力はこのブラウザに下書きとして自動保存されます。他の人の回答は、自分が提出するまで表示されません。</p>
@@ -70,7 +70,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 <section class="band sec"><div class="wrap">
   <h2><small>一</small>前期教養について</h2>
   <div class="q"><label for="q1">印象に残っている、面白かった記憶がある講義は？<span class="hint">講義名がうろ覚えでも大丈夫です。何が面白かったのかも一言あると嬉しいです。</span></label><textarea id="q1"></textarea></div>
-  <div class="q"><label for="q2">当時はあまり興味がなかったが、今思い返せばちゃんと受けておけばよかったと思う講義は？<span class="hint">なぜ今になってそう思うのかも。</span></label><textarea id="q2"></textarea></div>
+  <div class="q"><label for="q2">ちゃんと受けておけばよかった、または履修しておけばよかったと思う講義は？<span class="hint">なぜ今になってそう思うのかも。</span></label><textarea id="q2"></textarea></div>
 </div></section>
 <hr class="rule">
 
@@ -112,7 +112,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 
 <section class="band sec"><div class="wrap">
   <h2><small>三</small>「教養がある」とは</h2>
-  <div class="q"><label for="image">教養のある人のイメージは？<span class="hint">具体的な人物名でも、漠然としていても構いません（例：サークルの2つ上の先輩）。</span></label><textarea id="image"></textarea></div>
+  <div class="q"><label for="image">教養のある人のイメージは？<span class="hint">具体的な人物名でも、漠然としていても構いません（例：高校時代の恩師、所属団体の先輩など）。</span></label><textarea id="image"></textarea></div>
   <div class="q"><span class="lab">なぜそう感じるのですか？<span class="hint">当てはまるものに印をつけ、言葉で補ってください。</span></span>
     <div class="ticks" id="traits"></div>
     <textarea id="reason" style="margin-top:10px" aria-label="なぜそう感じるのか"></textarea></div>
