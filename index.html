@@ -106,7 +106,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
   </div>
   <div class="q"><label for="pickFree">本棚にないもの、本ではないもの（任意）</label><input type="text" id="pickFree"></div>
   <div class="q"><label for="why">なぜそれを身につけたいのですか？</label><textarea id="why"></textarea></div>
-  <div class="q"><label for="change">それを身につけた後、自分はどのように変化していると思いますか？　または、特に変わらないと思いますか？</label><textarea id="change"></textarea></div>
 </div></section>
 <hr class="rule">
 
@@ -141,8 +140,8 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 <script>
 {
 const TRAITS=['知識の量','話し方','振る舞い','判断','問いの立て方','その他'];
-const FIELDS=['q1','q2','pickFree','why','change','image','reason'];
-const QS=[['q1','印象に残っている講義'],['q2','受けておけばよかった講義'],['picks','身につけたい教養'],['why','なぜ身につけたいか'],['change','身につけた後の変化'],['image','教養のある人のイメージ'],['reason','なぜそう感じるか']];
+const FIELDS=['q1','q2','pickFree','why','image','reason'];
+const QS=[['q1','印象に残っている講義'],['q2','受けておけばよかった講義'],['picks','身につけたい教養'],['why','なぜ身につけたいか'],['image','教養のある人のイメージ'],['reason','なぜそう感じるか']];
 const SAMPLE=[
   {id:'s1',title:'人生観についての本（見本）',author:'著者名',note:''},
   {id:'s2',title:'専門科目の入門書（見本）',author:'著者名',note:''},
